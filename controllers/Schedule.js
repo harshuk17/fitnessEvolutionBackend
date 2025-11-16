@@ -8,7 +8,7 @@ const createSchedule = async (req, res) => {
     trainerId, 
     sessionDateTime,
     scheduleSubject, 
-    scheduleDescription,
+    // scheduleDescription,
     affectedArea 
   } = req.body;
   
@@ -32,7 +32,7 @@ const createSchedule = async (req, res) => {
       startTime: sessionDate,
       endTime: endTime,
       scheduleSubject,
-      scheduleDescription,
+      // scheduleDescription,
       affectedArea,
       status: 'waitingToApproval', 
     });
