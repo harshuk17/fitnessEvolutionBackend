@@ -13,9 +13,6 @@ const scheduleSchema = new mongoose.Schema({
     type: Date,
     required: true
   },
-  scheduleLink: {
-    type: String,
-  },
   scheduleSubject: {
     type: String,
     required: true
@@ -23,34 +20,39 @@ const scheduleSchema = new mongoose.Schema({
   scheduleDescription: {
     type: String
   },
-  scheduleImg:{
+  scheduleImg: { // You might use this for workout images, etc.
     type: String
   },
-  affectedArea:{
+  affectedArea: {
     type: String
   },
   status: {
     type: String,
-    default: 'pending',
-    enum: ['pending', 'completed','waitingToApproval']
+    default: 'waitingToApproval', // Defaulting to your specific status
+    enum: ['pending', 'completed', 'waitingToApproval', 'confirmed', 'cancelled'] // Added more statuses for future use
   },
-  // gender, fullName, user age will be fetched using userId
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
   },
-  trainerId:{
+  trainerId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
   },
-  scheduleLink: { // The meeting link added by the trainer
+  // --- This is the corrected 'scheduleLink' field ---
+  scheduleLink: { // The meeting link added by the trainer later
     type: String,
     default: null 
   },
+}, { 
+  // --- ADDED THIS ---
+  // This automatically adds `createdAt` and `updatedAt` fields
+  timestamps: true 
 });
 
 const Schedule = mongoose.model('Schedule', scheduleSchema);
 
-module.exports = Schedule;
+// --- This is the corrected export statement ---
+module.exports = Schedule; // Removed the extra 'l'

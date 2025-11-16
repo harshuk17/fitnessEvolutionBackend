@@ -1,80 +1,53 @@
 const ScheduleSchema = require('../models/Schedule');
 const User = require('../models/User');
-const dayjs = require('dayjs');
 
 
 const createSchedule = async (req, res) => {
-      const { date, startTime, endTime, scheduleLink, scheduleSubject, scheduleDescription, userId, trainerId,affectedArea } = req.body;
-      try {
-        if (!req.user) {
-          return res.status(400).json({ message: 'Token is invalid or expired' });
-        }
-        if (!userId || !trainerId) {
-          return res.status(404).json({ message: 'Please provide userID and trainerID' });
-        }
-        // Checking if the userId and trainerId are valid
-        const user = await User.findById(userId);
-        const trainer = await User.findById(userId);
-        if (!user) {
-          return res.status(404).json({ message: 'User not found' });
-        }
-        if (!trainer) {
-          return res.status(404).json({ message: 'Trainer not found' });
-        }
+  // Get all the required data from the request body
+  const { 
+    trainerId, 
+    sessionDateTime,
+    scheduleSubject, 
+    scheduleDescription,
+    affectedArea 
+  } = req.body;
+  
+  const userId = req.user._id; // From authMiddleware
+
+  // Basic validation
+  if (!trainerId || !sessionDateTime || !scheduleSubject) {
+    return res.status(400).json({ message: 'Trainer, session time, and subject are required.' });
+  }
+
+  try {
+    const sessionDate = new Date(sessionDateTime);
+
+    // Create an end time, e.g., 1 hour after the start time
+    const endTime = new Date(sessionDate.getTime() + 60 * 60 * 1000); // 60 mins * 60 secs * 1000 ms
+
+    const newSchedule = new ScheduleSchema({
+      userId,
+      trainerId,
+      date: sessionDate,
+      startTime: sessionDate,
+      endTime: endTime,
+      scheduleSubject,
+      scheduleDescription,
+      affectedArea,
+      status: 'waitingToApproval', 
+    });
+
+    const savedSchedule = await newSchedule.save();
     
-        let newSchedule;
-        let inputDate = dayjs(date);
-        let currentDate = dayjs();
-        let ifDateCorrect = inputDate.isSame(currentDate, 'day') || inputDate.isAfter(currentDate, 'day');
-        let ifEndTimeCorrect = new Date(endTime) > new Date(startTime);
-        
-        if (!ifEndTimeCorrect || !ifDateCorrect) {
-          return res.status(400).json({ message: 'End time should be greater than start time and the date should be today or in the future' });
-        }
-    
-        if (req.user.role === 'admin') {
-          newSchedule = new ScheduleSchema({
-            date,
-            startTime,
-            endTime,
-            scheduleLink,
-            scheduleSubject,
-            scheduleDescription,
-            userId,
-            trainerId,
-            affectedArea,
-          });
-        } else {
-          newSchedule = new ScheduleSchema({
-            date,
-            startTime,
-            endTime,
-            scheduleSubject,
-            scheduleDescription,
-            userId,
-            trainerId,
-            affectedArea,
-            status: 'waitingToApproval'
-          });
-        }
-    
-        const savedSchedule = await newSchedule.save();
-    
-        if (req.user.role === 'admin') {
-          await savedSchedule.populate([
-            {path: 'userId',select: 'fullName gender age'},
-            {path: 'trainerId',select: 'profileImage'}
-          ])
-        } else {
-          await savedSchedule.populate('trainerId', 'fullName profileImage')
-        }
-    
-        res.status(201).json(savedSchedule);
-      } catch (error) {
-        console.log("error in create schedule controller",error)
-        res.status(500).json({ message: 'Server error', error: error.message });
-      }
-    };
+   console.log("schedule created at backend");
+
+    res.status(201).json(savedSchedule);
+  } catch (error) {
+    console.error("Error creating schedule:", error);
+    res.status(500).json({ message: 'Server Error' });
+  }
+};
+
 const getSchedules = async (req, res) => {
     try {
         let schedules;

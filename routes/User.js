@@ -1,5 +1,5 @@
 const express = require('express');
-const { registerUser, loginUser, getUserDetails, updateUser, deleteUser,getAllUsers,deleteAllUsers, getAllUsersUnderTrainer, changePassword, verifyEmail, deleteMyAccount, changeRole } = require('../controllers/User');
+const { registerUser, loginUser, getUserDetails, updateUser, deleteUser,getAllUsers,deleteAllUsers, getAllUsersUnderTrainer, changePassword, verifyEmail, deleteMyAccount, changeRole,getAllTrainers,getTrainerById} = require('../controllers/User');
 const {authMiddleware} = require('../middlewares/authMiddleware');
 const router = express.Router();
 // Append /v0/api/user before all routes
@@ -12,6 +12,10 @@ router.post('/login', loginUser);
 
 // Route to get user details
 router.get('/me', authMiddleware, getUserDetails);
+
+// Route to get the lsit of trainers 
+router.get('/trainers',authMiddleware,getAllTrainers)
+router.get('/trainers/:id',authMiddleware,getTrainerById);
 
 // Route to update user information
 router.put('/me', authMiddleware, updateUser);

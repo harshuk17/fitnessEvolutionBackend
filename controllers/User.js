@@ -211,6 +211,41 @@ const getAllUsersUnderTrainer = async (req, res) => {
         res.status(500).json({ message: 'Server error', error });
     }
 };
+const getAllTrainers =async(req,res)=>{
+      try {
+    // The database does the filtering.
+    const trainers = await User.find({ role: { $regex: /^trainer$/i } }).select('-password');
+    // The server only sends back the list of trainers.
+    res.status(200).json(trainers);
+  } catch (error) {
+    console.log("error in user Controller",err)
+  }
+};
+const getTrainerById = async (req, res) => {
+  try {
+    // 1. Get the ID from the request parameters
+    const trainerId = req.params.id;
+    console.log(`Searching for trainer with ID: ${trainerId}`); // Add this log
+
+    // 2. Find the user in the database
+    const trainer = await User.findById(trainerId).select('-password');
+    
+    // 3. Check if the user was found AND if they are a trainer
+    if (!trainer || trainer.role !== 'trainer') {
+      console.log(`Trainer with ID: ${trainerId} not found or is not a trainer.`); // Add this log
+      // This is probably what's happening.
+      return res.status(404).json({ message: 'Trainer not found' });
+    }
+
+    // 4. If successful, send the data back
+    console.log(`Successfully found trainer: ${trainer.fullName}`); // Add this log
+    res.status(200).json(trainer);
+
+  } catch (error) {
+    console.error("Error in getTrainerById:", error);
+    res.status(500).json({ message: 'Server Error' });
+  }
+};
 
 
 //================================================================//
@@ -312,9 +347,11 @@ module.exports = {
     getUserDetails,
     updateUser,
     deleteMyAccount,
+    getAllTrainers,
 
     // Trainer
     getAllUsersUnderTrainer,
+    getTrainerById,
 
     // Admin
     getAllUsers,
